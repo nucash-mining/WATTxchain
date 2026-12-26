@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WATTx Wallet — Downloads</title>
+<title>WATTx Wallet downloads</title>
 <style>
   :root{--bg:#0b0f14;--card:#121a24;--edge:#1e2a3a;--txt:#e8eef5;--dim:#8ba0b5;--acc:#f5b83d;--acc2:#35c26f}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -24,7 +24,9 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:22px;text-align:center}
   .card.active{border-color:var(--acc)}
-  .card .ico{font-size:2rem}
+  .card .ico{height:40px;width:40px;object-fit:contain}
+  .card .help{margin-top:10px;font-size:.85rem}
+  .update{margin:0 auto 32px;max-width:720px;border:1px solid var(--edge);border-radius:12px;padding:14px 20px;text-align:center}
   .card h3{margin:10px 0 2px}
   .card .meta{color:var(--dim);font-size:.85rem;min-height:2.4em}
   .soon{display:inline-block;margin-top:14px;padding:8px 18px;border-radius:8px;background:#1b2635;color:var(--dim);font-size:.9rem}
@@ -38,7 +40,7 @@
 <div class="wrap">
   <header>
     <h1>WATT<span>x</span> Wallet</h1>
-    <p class="sub">Hybrid PoW/PoS · 7-algo merged mining · EVM (chain 22356)</p>
+    <p class="sub">Hybrid PoW/PoS · merged mining · EVM (chain 22356)</p>
   </header>
 
   <div class="detected" id="detected" hidden>
@@ -48,12 +50,14 @@
     <div style="margin-top:8px;font-size:.8rem;color:var(--dim)" id="detected-hint"></div>
   </div>
 
+  <p class="update"><b>Update to 0.1.8 before block 150,000</b>, around January 22, 2027. Older versions stop following the network there.
+    Back up your wallet first. <a href="https://github.com/WATTxChain/WATTx/releases/tag/v0.1.8">What's new and checksums</a></p>
+
   <div class="grid" id="grid"></div>
 
   <p class="note">
     Linux: extract, double-click <code>wattx-qt</code> (or run <code>./install-desktop.sh</code> to add it to your app menu).<br>
-    Windows: extract the zip, double-click <code>wattx-qt.exe</code>.<br>
-    macOS: right-click the app → <b>Open</b> the first time (unsigned build).
+    Windows: extract the zip, double-click <code>wattx-qt.exe</code>. If Windows warns about an unknown publisher: More info, Run anyway.
   </p>
 
   <footer>WATTxchange · <a href="https://github.com/WATTxChain/WATTx">source on GitHub</a> ·
@@ -61,13 +65,15 @@
 </div>
 
 <script>
-const REL = "https://github.com/WATTxChain/WATTx/releases/latest/download/";
+const REL = "https://github.com/WATTxChain/WATTx/releases/download/";
+const APP = "https://github.com/nucash-mining/WATTxWallet/releases/download/v0.1.4/WATTxWallet-v0.1.4-";
+const SITE = "https://wattxchain.org/";
 const TARGETS = [
-  {key:"windows", name:"Windows",  ico:"🪟", file:"wattx-0.1.7.7-win64.zip",     meta:"64-bit · zip · Qt wallet + daemon", hint:"Extract and double-click wattx-qt.exe"},
-  {key:"linux",   name:"Linux",    ico:"🐧", file:"wattx-0.1.7.7-linux64.tar.gz", meta:"x86-64 · tar.gz · Qt wallet + daemon", hint:"Extract and double-click wattx-qt"},
-  {key:"mac",     name:"macOS",    ico:"🍎", file:null, soon:"Build in progress", meta:"Unsigned .dmg — right-click → Open", hint:""},
-  {key:"android", name:"Android",  ico:"🤖", file:"WATTxWallet-android.apk",      meta:"WATTxWallet · sideload APK (all ABIs)", hint:"Allow 'install from unknown sources', then open the APK"},
-  {key:"ios",     name:"iOS",      ico:"📱", file:null, soon:"Coming soon",       meta:"Pending App Store / TestFlight", hint:""},
+  {key:"windows", name:"Windows", logo:"windows", url:REL+"v0.1.8/wattx-0.1.8-win64.zip",     meta:"0.1.8 · Windows 10/11, 64-bit · wallet and node", hint:"Extract the whole folder, then double-click wattx-qt.exe"},
+  {key:"linux",   name:"Linux",   logo:"linux",   url:REL+"v0.1.8/wattx-0.1.8-linux64.tar.gz", meta:"0.1.8 · 64-bit · wallet and node", hint:"Extract, then double-click wattx-qt"},
+  {key:"mac",     name:"Mac",     logo:"apple",   url:REL+"v0.1.7.7/WATTx-0.1.7.7-macos-x86_64.zip", meta:"0.1.7.7 · macOS 13+ · works until block 150,000; 0.1.8 for Mac is coming", hint:"See the install steps for the first start", help:SITE+"macos-install.html"},
+  {key:"android", name:"Android", logo:"android", url:APP+"android.apk",      meta:"WATTx Wallet 0.1.4 · APK with built-in swaps", hint:"Allow 'install from unknown sources', then open the APK"},
+  {key:"ios",     name:"iPhone",  logo:"ios",     url:APP+"ios-unsigned.ipa", meta:"WATTx Wallet 0.1.4 · test build, installed with Sideloadly", hint:"See the install steps first", help:SITE+"ios-install.html"},
 ];
 function detectOS(){
   const ua = navigator.userAgent, p = navigator.platform || "";
@@ -82,18 +88,16 @@ const os = detectOS(), grid = document.getElementById("grid");
 for (const t of TARGETS){
   const c = document.createElement("div");
   c.className = "card" + (t.key===os ? " active" : "");
-  c.innerHTML = `<div class="ico">${t.ico}</div><h3>${t.name}</h3><div class="meta">${t.meta}</div>` +
-    (t.file ? `<a class="btn ghost" href="${REL}${t.file}">Download</a>`
-            : `<span class="soon">${t.soon}</span>`);
+  c.innerHTML = `<img class="ico" src="logos/${t.logo}.svg" alt=""><h3>${t.name}</h3><div class="meta">${t.meta}</div>` +
+    `<a class="btn ghost" href="${t.url}">Download</a>` + (t.help ? `<div class="help"><a href="${t.help}">Install steps</a></div>` : "");
   grid.appendChild(c);
 }
 if (os){
-  const t = TARGETS.find(x=>x.key===os), d = document.getElementById("detected");
-  d.hidden = false;
-  document.getElementById("detected-os").textContent = t.ico + " " + t.name;
+  const t = TARGETS.find(x=>x.key===os);
+  document.getElementById("detected").hidden = false;
+  document.getElementById("detected-os").textContent = t.name;
   const b = document.getElementById("detected-btn");
-  if (t.file){ b.href = REL + t.file; b.textContent = "Download for " + t.name; }
-  else { b.setAttribute("aria-disabled","true"); b.textContent = t.soon; }
+  b.href = t.url; b.textContent = "Download for " + t.name;
   document.getElementById("detected-hint").textContent = t.hint;
 }
 </script>
